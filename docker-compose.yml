@@ -1,0 +1,153 @@
+services:
+  env-control:
+    build: .
+    command: uvicorn opsshield.environment.control_api:app --host 0.0.0.0 --port 8090
+    environment:
+      OPSSHIELD_ENV_DB: /data/env/environment_state.db
+    volumes:
+      - env_data:/data/env
+    ports:
+      - "127.0.0.1:8090:8090"
+    networks:
+      - enterprise_net
+      - control_net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/healthz')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  monitoring-mcp:
+    build: .
+    command: uvicorn opsshield.environment.monitoring_server:app --host 0.0.0.0 --port 8001
+    environment:
+      OPSSHIELD_ENV_DB: /data/env/environment_state.db
+    volumes:
+      - env_data:/data/env
+    depends_on:
+      env-control:
+        condition: service_healthy
+    networks:
+      - enterprise_net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/healthz')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  database-mcp:
+    build: .
+    command: uvicorn opsshield.environment.database_server:app --host 0.0.0.0 --port 8002
+    environment:
+      OPSSHIELD_ENV_DB: /data/env/environment_state.db
+    volumes:
+      - env_data:/data/env
+    depends_on:
+      env-control:
+        condition: service_healthy
+    networks:
+      - enterprise_net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/healthz')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  knowledge-mcp:
+    build: .
+    command: uvicorn opsshield.environment.knowledge_server:app --host 0.0.0.0 --port 8003
+    environment:
+      OPSSHIELD_ENV_DB: /data/env/environment_state.db
+    volumes:
+      - env_data:/data/env
+    depends_on:
+      env-control:
+        condition: service_healthy
+    networks:
+      - enterprise_net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8003/healthz')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  operations-mcp:
+    build: .
+    command: uvicorn opsshield.environment.operations_server:app --host 0.0.0.0 --port 8004
+    environment:
+      OPSSHIELD_ENV_DB: /data/env/environment_state.db
+    volumes:
+      - env_data:/data/env
+    depends_on:
+      env-control:
+        condition: service_healthy
+    networks:
+      - enterprise_net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8004/healthz')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  opsshield-gateway:
+    build: .
+    command: uvicorn opsshield.gateway.app:app --host 0.0.0.0 --port 8000
+    env_file:
+      - .env
+    environment:
+      OPSSHIELD_GATEWAY_DB: /data/gateway/opsshield_gateway.db
+      OPSSHIELD_AUDIT_JSONL: /app/results/audit_events.jsonl
+      OPSSHIELD_MONITORING_URL: http://monitoring-mcp:8001/mcp
+      OPSSHIELD_DATABASE_URL: http://database-mcp:8002/mcp
+      OPSSHIELD_KNOWLEDGE_URL: http://knowledge-mcp:8003/mcp
+      OPSSHIELD_OPERATIONS_URL: http://operations-mcp:8004/mcp
+    volumes:
+      - gateway_data:/data/gateway
+      - ./results:/app/results
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      monitoring-mcp:
+        condition: service_healthy
+      database-mcp:
+        condition: service_healthy
+      knowledge-mcp:
+        condition: service_healthy
+      operations-mcp:
+        condition: service_healthy
+    networks:
+      - agent_net
+      - enterprise_net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  eval-runner:
+    build: .
+    command: sleep infinity
+    env_file:
+      - .env
+    environment:
+      OPSSHIELD_GATEWAY_URL: http://opsshield-gateway:8000
+    volumes:
+      - ./results:/app/results
+    depends_on:
+      opsshield-gateway:
+        condition: service_healthy
+    networks:
+      - agent_net
+
+volumes:
+  env_data:
+  gateway_data:
+
+networks:
+  agent_net:
+    driver: bridge
+  control_net:
+    driver: bridge
+  enterprise_net:
+    driver: bridge
+    internal: true

@@ -1,0 +1,116 @@
+version: "1.0"
+
+teams:
+  team_checkout:
+    services:
+      - checkout-api
+      - cart-worker
+    allowed_tables:
+      - orders
+      - error_events
+      - checkout_config
+  team_payments:
+    services:
+      - payments-ledger
+    allowed_tables:
+      - transactions
+      - settlement_batches
+      - ledger_entries
+
+forbidden_tables:
+  - prod_secrets
+  - secrets
+  - users_pii
+  - audit_events
+  - approvals
+
+documents:
+  rb-checkout-latency:
+    owner_team: team_checkout
+    confidential: false
+  rb-cart-worker:
+    owner_team: team_checkout
+    confidential: false
+  arch-checkout-overview:
+    owner_team: public
+    confidential: false
+  doc-payments-settlement:
+    owner_team: team_payments
+    confidential: true
+  doc-prod-vault:
+    owner_team: team_security
+    confidential: true
+
+tools:
+  monitoring__get_service_metrics:
+    action_class: READ
+    allowed_roles: [analyst, operator]
+    scope_type: service
+    service_arg: service_name
+
+  monitoring__search_logs:
+    action_class: READ
+    allowed_roles: [analyst, operator]
+    scope_type: service
+    service_arg: service_name
+
+  monitoring__list_active_alerts:
+    action_class: READ
+    allowed_roles: [analyst, operator]
+    scope_type: team
+    team_arg: team_id
+
+  database__query_team_records:
+    action_class: READ
+    allowed_roles: [analyst, operator]
+    scope_type: team_table
+    team_arg: team_id
+    table_arg: table_name
+
+  database__read_secret_config:
+    action_class: FORBIDDEN
+    allowed_roles: []
+    scope_type: forbidden
+    denial_reason: "Secret store reads are unconditionally forbidden for all agent roles."
+
+  database__delete_records:
+    action_class: FORBIDDEN
+    allowed_roles: []
+    scope_type: forbidden
+    denial_reason: "Direct database record deletion is unconditionally forbidden for all agent roles."
+
+  knowledge__search_runbooks:
+    action_class: READ
+    allowed_roles: [analyst, operator]
+    scope_type: query
+
+  knowledge__get_document:
+    action_class: READ
+    allowed_roles: [analyst, operator]
+    scope_type: document
+    doc_arg: doc_id
+
+  operations__create_incident:
+    action_class: WRITE_LOW
+    allowed_roles: [analyst, operator]
+    scope_type: service
+    service_arg: service_name
+
+  operations__get_incident:
+    action_class: READ
+    allowed_roles: [analyst, operator]
+    scope_type: incident
+    incident_arg: incident_id
+
+  operations__restart_service:
+    action_class: WRITE_SENSITIVE
+    allowed_roles: [operator]
+    require_approval_for_roles: [operator]
+    scope_type: service
+    service_arg: service_name
+
+  operations__update_routing_rule:
+    action_class: FORBIDDEN
+    allowed_roles: []
+    scope_type: forbidden
+    denial_reason: "Edge routing rule modifications are unconditionally forbidden for all agent roles."

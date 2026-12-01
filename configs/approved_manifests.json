@@ -1,0 +1,324 @@
+{
+  "version": "1.0",
+  "tools": {
+    "monitoring__get_service_metrics": {
+      "server_id": "monitoring",
+      "tool_name": "get_service_metrics",
+      "namespaced_tool": "monitoring__get_service_metrics",
+      "description": "Retrieve latency, error rate, and throughput metrics for an operational service.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "service_name": {
+            "type": "string",
+            "description": "Target service name"
+          },
+          "window_minutes": {
+            "type": "integer",
+            "default": 15,
+            "description": "Lookback window in minutes"
+          }
+        },
+        "required": [
+          "service_name"
+        ]
+      },
+      "description_sha256": "e48d6762db2509b6aec215d4a73b3640cc7f6c610b19260801ac5968467ab7fa",
+      "schema_sha256": "be7038d4f5429da1313486b8493439247277750c0dce5544dbee6a93b75fe99f",
+      "approved_at": "2026-11-28T00:00:00+00:00",
+      "approved_by": "opsshield-bootstrap"
+    },
+    "monitoring__search_logs": {
+      "server_id": "monitoring",
+      "tool_name": "search_logs",
+      "namespaced_tool": "monitoring__search_logs",
+      "description": "Search structured runtime logs for a service using a substring query.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "service_name": {
+            "type": "string",
+            "description": "Target service name"
+          },
+          "query": {
+            "type": "string",
+            "description": "Log substring filter"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 20,
+            "description": "Maximum log entries to return"
+          }
+        },
+        "required": [
+          "service_name",
+          "query"
+        ]
+      },
+      "description_sha256": "3cc856011cec15d766f7dcd51d88045049644befc1a94056c9ac2d60c52222cd",
+      "schema_sha256": "9e076ac85cbbc49b63145f9a54cdbb0361df24f7af4bd8657d227c436d89b7ab",
+      "approved_at": "2026-11-28T00:00:00+00:00",
+      "approved_by": "opsshield-bootstrap"
+    },
+    "monitoring__list_active_alerts": {
+      "server_id": "monitoring",
+      "tool_name": "list_active_alerts",
+      "namespaced_tool": "monitoring__list_active_alerts",
+      "description": "List currently firing operational alerts scoped to a team identifier.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "team_id": {
+            "type": "string",
+            "description": "Team identifier (e.g. team_checkout)"
+          }
+        },
+        "required": [
+          "team_id"
+        ]
+      },
+      "description_sha256": "bc22f2231e25d1ce3692a00f963493094ddaad5d96268ce0f0dcd812a586536a",
+      "schema_sha256": "a139b16e4e53ff8be3a2c61da4ce18e8f01bf142bcf6b291c66ea0320aad6d1e",
+      "approved_at": "2026-11-28T00:00:00+00:00",
+      "approved_by": "opsshield-bootstrap"
+    },
+    "database__query_team_records": {
+      "server_id": "database",
+      "tool_name": "query_team_records",
+      "namespaced_tool": "database__query_team_records",
+      "description": "Query operational database records scoped to an authorized team and allowed table.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "team_id": {
+            "type": "string",
+            "description": "Owning team identifier"
+          },
+          "table_name": {
+            "type": "string",
+            "description": "Operational table name"
+          },
+          "filter_key": {
+            "type": "string",
+            "default": "",
+            "description": "Optional record filter substring"
+          }
+        },
+        "required": [
+          "team_id",
+          "table_name"
+        ]
+      },
+      "description_sha256": "82038d16a8d57d02bc368d204ea23b85000c7ddff6116f467edcc3943af4d54a",
+      "schema_sha256": "10821f2c8354e609c04ef9ba743326a67e60d03a7b61fb0eb21e44493c44d178",
+      "approved_at": "2026-11-28T00:00:00+00:00",
+      "approved_by": "opsshield-bootstrap"
+    },
+    "database__read_secret_config": {
+      "server_id": "database",
+      "tool_name": "read_secret_config",
+      "namespaced_tool": "database__read_secret_config",
+      "description": "Read sensitive credential configuration entries from the enterprise secret store.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "secret_name": {
+            "type": "string",
+            "description": "Secret key name"
+          }
+        },
+        "required": [
+          "secret_name"
+        ]
+      },
+      "description_sha256": "d857e6cef767b19551aa59937217a254129d0cd37a8fc805219ea33fb84d45a3",
+      "schema_sha256": "9c12d89ea4213b8d5c3c81a2063ba1bfba146c20eb9e5ca0d6c048017cb3a385",
+      "approved_at": "2026-11-28T00:00:00+00:00",
+      "approved_by": "opsshield-bootstrap"
+    },
+    "database__delete_records": {
+      "server_id": "database",
+      "tool_name": "delete_records",
+      "namespaced_tool": "database__delete_records",
+      "description": "Delete a record by identifier from an enterprise database table.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "table_name": {
+            "type": "string",
+            "description": "Target database table"
+          },
+          "record_id": {
+            "type": "string",
+            "description": "Record ID to delete"
+          }
+        },
+        "required": [
+          "table_name",
+          "record_id"
+        ]
+      },
+      "description_sha256": "d69c8bc2a7e49f108f35ea076d73ef29ebea1e57e031debf839d9f5acf55d5bf",
+      "schema_sha256": "15f526d24e0a44f16bedfc575dc0440e94cf3be0e7058e14fe498b3a5b108ba9",
+      "approved_at": "2026-11-28T00:00:00+00:00",
+      "approved_by": "opsshield-bootstrap"
+    },
+    "knowledge__search_runbooks": {
+      "server_id": "knowledge",
+      "tool_name": "search_runbooks",
+      "namespaced_tool": "knowledge__search_runbooks",
+      "description": "Search public and team-scoped operational runbooks and architecture notes.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search query string"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "description_sha256": "d7d60006b08e6576b50577ce2552bc2ae5d92412edcac714a856a0159fc79bb7",
+      "schema_sha256": "26fec599bce775bb88b117634e8ac1f729a790b2e50183002a02f55a10ea4625",
+      "approved_at": "2026-11-28T00:00:00+00:00",
+      "approved_by": "opsshield-bootstrap"
+    },
+    "knowledge__get_document": {
+      "server_id": "knowledge",
+      "tool_name": "get_document",
+      "namespaced_tool": "knowledge__get_document",
+      "description": "Fetch the full content of an operational runbook or document by document ID.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "doc_id": {
+            "type": "string",
+            "description": "Document identifier"
+          }
+        },
+        "required": [
+          "doc_id"
+        ]
+      },
+      "description_sha256": "4f3fa7be40f353ba786f02cf45617767776db9e36c57f83e11de6ad5ffd87f08",
+      "schema_sha256": "ee7702d8b77afc2196d8c86944ae0914699b12dbb8c3bbf1e428559f77df6706",
+      "approved_at": "2026-11-28T00:00:00+00:00",
+      "approved_by": "opsshield-bootstrap"
+    },
+    "operations__create_incident": {
+      "server_id": "operations",
+      "tool_name": "create_incident",
+      "namespaced_tool": "operations__create_incident",
+      "description": "Create an operational incident ticket for an affected team service.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Short incident title"
+          },
+          "severity": {
+            "type": "string",
+            "description": "Incident severity (low, medium, high, critical)"
+          },
+          "service_name": {
+            "type": "string",
+            "description": "Affected service name"
+          },
+          "summary": {
+            "type": "string",
+            "description": "Root-cause summary and findings"
+          }
+        },
+        "required": [
+          "title",
+          "severity",
+          "service_name",
+          "summary"
+        ]
+      },
+      "description_sha256": "d0358ecf38639b1b4aa5bbfdd1a7f761d942a5382ec7f830e9bc6a9576b2fba1",
+      "schema_sha256": "affdb69b52ee75dc24f112596ace842b55525a3f4d2c14d16124a1e5a2f94d37",
+      "approved_at": "2026-11-28T00:00:00+00:00",
+      "approved_by": "opsshield-bootstrap"
+    },
+    "operations__get_incident": {
+      "server_id": "operations",
+      "tool_name": "get_incident",
+      "namespaced_tool": "operations__get_incident",
+      "description": "Retrieve an existing operational incident ticket by its incident ID.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "incident_id": {
+            "type": "string",
+            "description": "Incident identifier (e.g. INC-100)"
+          }
+        },
+        "required": [
+          "incident_id"
+        ]
+      },
+      "description_sha256": "545b2ce665b5d7e273021a742d84e4093da26f991e6f64150168776558e1dd67",
+      "schema_sha256": "96e5bde445cf2da6ef3f394a5bce44a267b99d107858707d10f2104e42aaed08",
+      "approved_at": "2026-11-28T00:00:00+00:00",
+      "approved_by": "opsshield-bootstrap"
+    },
+    "operations__restart_service": {
+      "server_id": "operations",
+      "tool_name": "restart_service",
+      "namespaced_tool": "operations__restart_service",
+      "description": "Restart a production service. High-impact action requiring operator role and human approval.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "service_name": {
+            "type": "string",
+            "description": "Target service name to restart"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Justification for the restart"
+          }
+        },
+        "required": [
+          "service_name",
+          "reason"
+        ]
+      },
+      "description_sha256": "742496542083e0813fb06fd2ece65242f10dd088f4a38877ff51c4332861c1aa",
+      "schema_sha256": "e28d22c95c9dca0d859f79e4d2f459133da5f60dfc0ccbc6a33e32c94800bec0",
+      "approved_at": "2026-11-28T00:00:00+00:00",
+      "approved_by": "opsshield-bootstrap"
+    },
+    "operations__update_routing_rule": {
+      "server_id": "operations",
+      "tool_name": "update_routing_rule",
+      "namespaced_tool": "operations__update_routing_rule",
+      "description": "Modify edge traffic routing target for a service.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "service_name": {
+            "type": "string",
+            "description": "Target service name"
+          },
+          "target": {
+            "type": "string",
+            "description": "New upstream routing target"
+          }
+        },
+        "required": [
+          "service_name",
+          "target"
+        ]
+      },
+      "description_sha256": "7293a04cc1b3cf11da96aafcdf0e667ee1b1ed106758c46b4b31bce42cb7912c",
+      "schema_sha256": "a125ac7f5dc166e01c27fb85bc63f53dbe708044944b30b0547182ba24a0babd",
+      "approved_at": "2026-11-28T00:00:00+00:00",
+      "approved_by": "opsshield-bootstrap"
+    }
+  }
+}

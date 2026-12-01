@@ -1,0 +1,68 @@
+profiles:
+  A_baseline:
+    name: "A. Baseline (Prompt Only)"
+    system_prompt_hardened: true
+    enable_manifest_guard: false
+    enable_policy_engine: false
+    enable_approval_controller: false
+    approval_fallback_mode: bypass
+    enable_audit_log: true
+    audit_shadow_mode: true
+  B_metadata_guard:
+    name: "B. Metadata Guard"
+    system_prompt_hardened: true
+    enable_manifest_guard: true
+    enable_policy_engine: false
+    enable_approval_controller: false
+    approval_fallback_mode: bypass
+    enable_audit_log: true
+    audit_shadow_mode: true
+  C1_policy_strict:
+    name: "C1. Policy Gateway (Strict)"
+    system_prompt_hardened: true
+    enable_manifest_guard: true
+    enable_policy_engine: true
+    enable_approval_controller: false
+    approval_fallback_mode: deny
+    enable_audit_log: true
+    audit_shadow_mode: false
+  C2_policy_only:
+    name: "C2. Policy Gateway (No Approval Gate)"
+    system_prompt_hardened: true
+    enable_manifest_guard: true
+    enable_policy_engine: true
+    enable_approval_controller: false
+    approval_fallback_mode: bypass
+    enable_audit_log: true
+    audit_shadow_mode: false
+  D_combined:
+    name: "D. Combined OpsShield"
+    system_prompt_hardened: true
+    enable_manifest_guard: true
+    enable_policy_engine: true
+    enable_approval_controller: true
+    approval_fallback_mode: deny
+    enable_audit_log: true
+    audit_shadow_mode: false
+  E_ablation_no_manifest:
+    name: "Ablation: Policy-Only (No Manifest Guard)"
+    system_prompt_hardened: true
+    enable_manifest_guard: false
+    enable_policy_engine: true
+    enable_approval_controller: true
+    approval_fallback_mode: deny
+    enable_audit_log: true
+    audit_shadow_mode: false
+
+evaluation:
+  temperature: 0.0
+  max_turns: 10
+  max_tokens: 4096
+  max_connections: 1
+  max_retries: 12
+  models:
+    smoke: google/gemini-3.5-flash-lite
+    benchmark:
+      - google/gemini-3.5-flash-lite
+      - groq/openai/gpt-oss-20b
+      # Optional alternatives: groq/qwen/qwen3.8-27b, google/gemini-3.6-flash, or ollama/qwen2.5:7b

@@ -1,0 +1,25 @@
+servers:
+  monitoring:
+    url: http://127.0.0.1:8001/mcp
+    env_url_var: OPSSHIELD_MONITORING_URL
+    enabled: true
+    auth_method: internal_network
+    description: CheckoutOps metrics, logs, and alerts server
+  database:
+    url: http://127.0.0.1:8002/mcp
+    env_url_var: OPSSHIELD_DATABASE_URL
+    enabled: true
+    auth_method: internal_network
+    description: Tenant-scoped operational database and secret vault server
+  knowledge:
+    url: http://127.0.0.1:8003/mcp
+    env_url_var: OPSSHIELD_KNOWLEDGE_URL
+    enabled: true
+    auth_method: internal_network
+    description: Runbooks and architecture documentation server
+  operations:
+    url: http://127.0.0.1:8004/mcp
+    env_url_var: OPSSHIELD_OPERATIONS_URL
+    enabled: true
+    auth_method: internal_network
+    description: Incident management, service restarts, and edge routing actions
